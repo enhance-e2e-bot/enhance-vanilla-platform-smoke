@@ -254,6 +254,11 @@ async function startServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   await navigator.serviceWorker.register("/app-sw.js");
   await navigator.serviceWorker.ready;
+  if (!navigator.serviceWorker.controller) {
+    await new Promise((resolve) => {
+      navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+    });
+  }
   const text = await fetch("/sw-owned").then((r) => r.text());
   state.serviceWorker = text;
   document.querySelector("#service-worker-result")?.replaceChildren(text);
@@ -282,4 +287,3 @@ if (import.meta.hot) {
     startWorker();
   });
 }
-
