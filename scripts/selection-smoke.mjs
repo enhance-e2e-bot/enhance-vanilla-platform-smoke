@@ -67,6 +67,14 @@ async function home(page) {
 const port = Number(process.argv[2] ?? "60817");
 const page = await connectPreview(port);
 
+await page.evaluate(`(async () => {
+  if (!navigator.serviceWorker) return;
+  const registrations = await navigator.serviceWorker.getRegistrations();
+  for (const registration of registrations) {
+    if (registration.scope === "http://localhost:4257/") await registration.unregister();
+  }
+})()`);
+await page.send("Page.reload", { ignoreCache: true });
 await home(page);
 await clearComposer(page);
 await home(page);

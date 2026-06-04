@@ -67,6 +67,13 @@ async function appState(page) {
 const page = await connectPreview(port);
 
 if (mode === "down") {
+  await page.evaluate(`(async () => {
+    if (!navigator.serviceWorker) return;
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    for (const registration of registrations) {
+      if (registration.scope === "http://localhost:4257/") await registration.unregister();
+    }
+  })()`);
   await page.send("Page.reload", { ignoreCache: true });
   await page.waitFor(`(() => {
     if (!document.body?.innerText.includes("Dev server is not reachable on http://localhost:4257")) return null;
