@@ -222,6 +222,7 @@ function wirePage() {
     state.focusValue = input.value || "empty";
     document.querySelector("#platform-focus-result").textContent = `page input: ${state.focusValue}`;
   });
+  document.querySelector("#platform-frame")?.addEventListener("load", postFrameCopy);
 }
 
 function postFrameCopy() {

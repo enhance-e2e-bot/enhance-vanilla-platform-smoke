@@ -35,7 +35,7 @@ body {
 
 .panel {
   background: white;
-  border: 1px solid #a7bbb5;
+  border: 2px solid #2a8f83;
   border-radius: 6px;
   box-shadow: 0 1px 3px rgba(20, 35, 33, 0.12);
   padding: 22px;
@@ -119,4 +119,3 @@ dialog,
 [popover] {
   background: white;
 }
-
