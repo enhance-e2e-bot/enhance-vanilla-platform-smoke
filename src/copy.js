@@ -1,15 +1,15 @@
 export const copy = {
-  heading: "platform adversarial HMR heading",
-  staticAction: "Platform static HMR action",
-  displayContentsAction: "Platform display contents HMR action",
-  shadowAction: "Platform shadow HMR action",
-  svgLabel: "Platform SVG HMR action",
-  dynamicAction: "Platform dynamic HMR action",
-  dialogAction: "Platform dialog HMR action",
-  popoverAction: "Platform popover HMR action",
-  frameAction: "Frame inner HMR action",
-  workerLabel: "Platform worker HMR label",
-  accountAction: "Platform account HMR action",
-  slowAction: "Platform slow HMR action",
-  oauthAction: "Platform OAuth HMR action"
+  heading: "platform adversarial final HMR heading",
+  staticAction: "Platform static final HMR action",
+  displayContentsAction: "Platform display contents final HMR action",
+  shadowAction: "Platform shadow final HMR action",
+  svgLabel: "Platform SVG final HMR action",
+  dynamicAction: "Platform dynamic final HMR action",
+  dialogAction: "Platform dialog final HMR action",
+  popoverAction: "Platform popover final HMR action",
+  frameAction: "Frame inner final HMR action",
+  workerLabel: "Platform worker final HMR label",
+  accountAction: "Platform account final HMR action",
+  slowAction: "Platform slow final HMR action",
+  oauthAction: "Platform OAuth final HMR action"
 };
