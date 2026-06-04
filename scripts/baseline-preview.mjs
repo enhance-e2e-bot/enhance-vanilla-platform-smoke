@@ -1,6 +1,7 @@
 import { connectPreview } from "./cdp-utils.mjs";
 
 const port = Number(process.argv[2] ?? "60817");
+const directCsp = (await fetch("http://127.0.0.1:4257/")).headers.get("content-security-policy") || "";
 const page = await connectPreview(port);
 await page.evaluate(`(async () => {
   if (!navigator.serviceWorker) return;
@@ -77,8 +78,11 @@ if (!runtime.overlayPresent) throw new Error("Overlay is missing");
 if (runtime.bodyHasBackendSecret || runtime.bodyHasSourceMapSecret) {
   throw new Error("Sentinel leaked into top document text");
 }
-if (!csp.includes("script-src") || !csp.includes("overlay.localhost:18200")) {
-  throw new Error(`Did not observe expected CSP header: ${csp}`);
+if (!directCsp.includes("script-src") || !directCsp.includes("overlay.localhost:18200")) {
+  throw new Error(`Fixture direct CSP is missing expected policy: ${directCsp}`);
+}
+if (csp) {
+  throw new Error(`Preview navigation CSP should be normalized away for overlay injection: ${csp}`);
 }
 if (!network.some((event) => event.method === "Network.webSocketCreated" && event.url.includes("__enhance_hmr=1"))) {
   throw new Error("Did not observe bridged frontend HMR socket");
@@ -103,4 +107,4 @@ if (!network.some((event) => event.method === "Network.responseReceived" && even
 }
 
 page.close();
-console.log(JSON.stringify({ runtime, csp, network }, null, 2));
+console.log(JSON.stringify({ runtime, directCsp, previewCsp: csp, network }, null, 2));
