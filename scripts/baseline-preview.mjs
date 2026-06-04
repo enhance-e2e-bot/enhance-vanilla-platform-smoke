@@ -17,9 +17,10 @@ await page.waitFor(`document.querySelector("#worker-result")?.innerText === "Pla
 await page.waitFor(`document.querySelector("#platform-heading")?.innerText === "platform adversarial HMR heading"`, 5000);
 await new Promise((resolve) => setTimeout(resolve, 1000));
 
-const runtime = await page.evaluate(`(() => {
+const runtime = await page.evaluate(`(async () => {
   const overlay = document.querySelector("enhance-overlay");
   const root = overlay?.shadowRoot;
+  const registrations = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
   return {
     title: document.title,
     url: location.href,
@@ -34,6 +35,11 @@ const runtime = await page.evaluate(`(() => {
     backendEvent: document.querySelector("#backend-event")?.innerText,
     backendSocket: document.querySelector("#backend-socket")?.innerText,
     serviceWorker: document.querySelector("#service-worker-result")?.innerText,
+    serviceWorkerController: Boolean(navigator.serviceWorker?.controller),
+    serviceWorkerRegistrations: registrations.map((registration) => ({
+      scope: registration.scope,
+      active: registration.active?.scriptURL || null
+    })),
     worker: document.querySelector("#worker-result")?.innerText,
     overlayPresent: Boolean(overlay),
     overlayOpen: overlay?.getAttribute("data-open"),
@@ -102,8 +108,8 @@ if (!network.some((event) => event.method === "Network.responseReceived" && even
 if (!network.some((event) => event.method === "Network.responseReceived" && event.url === "https://overlay.localhost:18200/src/index.tsx")) {
   throw new Error("Did not observe overlay script load");
 }
-if (!network.some((event) => event.method === "Network.responseReceived" && event.url === "http://localhost:4257/app-sw.js")) {
-  throw new Error("Did not observe app service worker script load");
+if (!runtime.serviceWorkerController || !runtime.serviceWorkerRegistrations.some((registration) => registration.active === "http://localhost:4257/app-sw.js")) {
+  throw new Error(`App service worker is not active and controlling the page: ${JSON.stringify(runtime.serviceWorkerRegistrations)}`);
 }
 
 page.close();
