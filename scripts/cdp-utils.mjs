@@ -93,8 +93,18 @@ export async function overlayButtonRect(page, labels) {
     if (!root) return null;
     for (const button of root.querySelectorAll("button")) {
       const label = button.getAttribute("aria-label") || button.innerText || button.getAttribute("title") || "";
+      const style = getComputedStyle(button);
       if (labels.has(label)) {
         const rect = button.getBoundingClientRect();
+        if (
+          rect.width <= 0 ||
+          rect.height <= 0 ||
+          style.display === "none" ||
+          style.visibility === "hidden" ||
+          style.pointerEvents === "none"
+        ) {
+          continue;
+        }
         return { label, x: rect.x, y: rect.y, width: rect.width, height: rect.height };
       }
     }
@@ -223,7 +233,20 @@ export async function clickPageTarget(page, selector, index = 0) {
 
 export async function storeSummary(page) {
   return await page.evaluate(`(() => {
-    const key = Object.keys(localStorage).find((item) => item.startsWith("enhance.session.") && item.endsWith(".pills.v1"));
+    function getActiveSessionId() {
+      const sessionParam = new URLSearchParams(location.search).get("session") || "";
+      if (sessionParam) {
+        const separatorIndex = sessionParam.indexOf(":");
+        return separatorIndex === -1 ? sessionParam : sessionParam.slice(separatorIndex + 1);
+      }
+      const activeSessionKey = Object.keys(sessionStorage).find((key) => key.startsWith("enhance-active-session-"));
+      return activeSessionKey ? sessionStorage.getItem(activeSessionKey) || "" : "";
+    }
+    const activeSessionId = getActiveSessionId();
+    const activeKey = activeSessionId ? "enhance.session." + activeSessionId + ".pills.v1" : null;
+    const key =
+      activeKey ||
+      Object.keys(localStorage).find((item) => item.startsWith("enhance.session.") && item.endsWith(".pills.v1"));
     const store = key ? JSON.parse(localStorage.getItem(key) || "null") : null;
     const contextPills = [];
     function visit(node) {
@@ -255,17 +278,27 @@ export async function storeSummary(page) {
 
 export async function clearComposer(page) {
   await page.evaluate(`(() => {
-    for (const key of Object.keys(localStorage)) {
-      if (key.startsWith("enhance.session.") && key.endsWith(".pills.v1")) {
-        const store = JSON.parse(localStorage.getItem(key) || "null");
-        if (store) {
-          store.pills = {};
-          store.composerPillIds = [];
-          store.historyPillIds = [];
-          store.composerDoc = { type: "doc", content: [{ type: "paragraph" }] };
-          localStorage.setItem(key, JSON.stringify(store));
-        }
+    function getActiveSessionId() {
+      const sessionParam = new URLSearchParams(location.search).get("session") || "";
+      if (sessionParam) {
+        const separatorIndex = sessionParam.indexOf(":");
+        return separatorIndex === -1 ? sessionParam : sessionParam.slice(separatorIndex + 1);
       }
+      const activeSessionKey = Object.keys(sessionStorage).find((key) => key.startsWith("enhance-active-session-"));
+      return activeSessionKey ? sessionStorage.getItem(activeSessionKey) || "" : "";
+    }
+    const activeSessionId = getActiveSessionId();
+    const keys = activeSessionId
+      ? ["enhance.session." + activeSessionId + ".pills.v1"]
+      : Object.keys(localStorage).filter((key) => key.startsWith("enhance.session.") && key.endsWith(".pills.v1"));
+    for (const key of keys) {
+      const store = JSON.parse(localStorage.getItem(key) || "null");
+      if (!store) continue;
+      store.pills = {};
+      store.composerPillIds = [];
+      store.historyPillIds = [];
+      store.composerDoc = { type: "doc", content: [{ type: "paragraph" }] };
+      localStorage.setItem(key, JSON.stringify(store));
     }
   })()`);
 }
