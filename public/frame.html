@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Platform Frame</title>
+    <style>
+      body {
+        background: #f8fbff;
+        color: #10202a;
+        font: 16px system-ui, sans-serif;
+        margin: 0;
+        padding: 16px;
+      }
+
+      button {
+        border: 1px solid #658395;
+        border-radius: 6px;
+        background: white;
+        color: #10202a;
+        padding: 8px 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>Same-origin frame surface</h2>
+    <button id="frame-inner-action" data-testid="platform:frame/[inner]">Frame inner initial action</button>
+    <script>
+      window.addEventListener("message", (event) => {
+        if (event.data?.type === "platform-copy-update") {
+          const button = document.querySelector("#frame-inner-action");
+          button.textContent = event.data.frameAction;
+        }
+      });
+    </script>
+  </body>
+</html>
+
