@@ -2,6 +2,13 @@ import { connectPreview } from "./cdp-utils.mjs";
 
 const port = Number(process.argv[2] ?? "60817");
 const page = await connectPreview(port);
+await page.evaluate(`(async () => {
+  if (!navigator.serviceWorker) return;
+  const registrations = await navigator.serviceWorker.getRegistrations();
+  for (const registration of registrations) {
+    if (registration.scope === "http://localhost:4257/") await registration.unregister();
+  }
+})()`);
 await page.send("Page.reload", { ignoreCache: true });
 await page.waitFor(`document.querySelector("#backend-socket")?.innerText === "real backend platform websocket"`, 15000);
 await page.waitFor(`document.querySelector("#service-worker-result")?.innerText === "service worker owned platform response"`, 15000);
