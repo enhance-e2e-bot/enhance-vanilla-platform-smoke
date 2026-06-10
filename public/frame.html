@@ -23,7 +23,7 @@
   </head>
   <body>
     <h2>Same-origin frame surface</h2>
-    <button id="frame-inner-action" data-testid="platform:frame/[inner]">Frame inner initial action</button>
+    <button id="frame-inner-action" data-testid="platform:frame/[inner]">Frame inner final HMR action</button>
     <script>
       window.addEventListener("message", (event) => {
         if (event.data?.type === "platform-copy-update") {
@@ -34,4 +34,3 @@
     </script>
   </body>
 </html>
-

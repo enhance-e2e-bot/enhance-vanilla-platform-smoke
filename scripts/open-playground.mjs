@@ -1,6 +1,6 @@
 import { connectDashboard } from "./cdp-utils.mjs";
 
-const projectPath = "/tmp/enhance-vanilla-platform-smoke";
+const projectPath = "/Users/haziqnordin/Development/enhance-adversarial-smoke-fixtures/enhance-vanilla-platform-smoke";
 const devServerUrl = "http://localhost:4257";
 
 const dashboard = await connectDashboard();

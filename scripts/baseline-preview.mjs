@@ -13,8 +13,8 @@ await page.evaluate(`(async () => {
 await page.send("Page.reload", { ignoreCache: true });
 await page.waitFor(`document.querySelector("#backend-socket")?.innerText === "real backend platform websocket"`, 15000);
 await page.waitFor(`document.querySelector("#service-worker-result")?.innerText === "service worker owned platform response"`, 15000);
-await page.waitFor(`document.querySelector("#worker-result")?.innerText === "Platform worker HMR label from module worker"`, 10000);
-await page.waitFor(`document.querySelector("#platform-heading")?.innerText === "platform adversarial HMR heading"`, 5000);
+await page.waitFor(`document.querySelector("#worker-result")?.innerText === "Platform worker final HMR label from module worker"`, 10000);
+await page.waitFor(`document.querySelector("#platform-heading")?.innerText === "platform adversarial final HMR heading"`, 5000);
 await new Promise((resolve) => setTimeout(resolve, 1000));
 
 const runtime = await page.evaluate(`(async () => {
@@ -77,7 +77,7 @@ const network = page.events
 const documentResponse = network.find((event) => event.method === "Network.responseReceived" && event.type === "Document" && event.url.startsWith("http://localhost:4257/"));
 const csp = documentResponse?.headers?.["content-security-policy"] || documentResponse?.headers?.["Content-Security-Policy"] || "";
 
-if (!runtime.title.includes("enhance-local-mode-smoke.GybPPb") || !runtime.title.includes("Vanilla Platform Smoke")) {
+if (!runtime.title.includes("Vanilla Platform Smoke")) {
   throw new Error(`Unexpected title: ${runtime.title}`);
 }
 if (!runtime.overlayPresent) throw new Error("Overlay is missing");
@@ -87,10 +87,26 @@ if (runtime.bodyHasBackendSecret || runtime.bodyHasSourceMapSecret) {
 if (!directCsp.includes("script-src") || !directCsp.includes("overlay.localhost:18200")) {
   throw new Error(`Fixture direct CSP is missing expected policy: ${directCsp}`);
 }
-if (csp) {
-  throw new Error(`Preview navigation CSP should be normalized away for overlay injection: ${csp}`);
+for (const expected of [
+  "https://overlay.localhost:18200",
+  "wss://overlay.localhost:18200",
+  "http://localhost:4257",
+  "ws://localhost:4257",
+  "http://localhost:8169",
+  "ws://localhost:8169"
+]) {
+  if (!csp.includes(expected)) {
+    throw new Error(`Preview navigation CSP is missing ${expected}: ${csp}`);
+  }
 }
-if (!network.some((event) => event.method === "Network.webSocketCreated" && event.url.includes("__enhance_hmr=1"))) {
+if (
+  !network.some(
+    (event) =>
+      event.method === "Network.webSocketCreated" &&
+      (event.url.includes("__enhance_hmr=1") ||
+        event.url.startsWith("wss://desktop.enhancelabs.ai:15123/container/") && event.url.includes("/dev-server/?token="))
+  )
+) {
   throw new Error("Did not observe bridged frontend HMR socket");
 }
 if (!network.some((event) => event.method === "Network.webSocketCreated" && event.url === "ws://localhost:8169/socket")) {

@@ -103,7 +103,7 @@ if (mode === "down") {
   await page.waitFor(`document.querySelector("#worker-result")?.innerText === "Platform worker final HMR label from module worker"`, 10000);
   await page.waitFor(`document.querySelector("#platform-heading")?.innerText === "platform adversarial final HMR heading"`, 5000);
   const data = await appState(page);
-  if (!data.title.includes("enhance-local-mode-smoke.GybPPb") || !data.title.includes("Vanilla Platform Smoke")) {
+  if (!data.title.includes("Vanilla Platform Smoke")) {
     throw new Error(`Unexpected recovered title: ${data.title}`);
   }
   if (data.hasErrorText) throw new Error("Dev server error text remained after recovery");
